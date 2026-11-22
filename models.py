@@ -1,6 +1,7 @@
 import uuid
 from abc import abstractmethod, ABC
 from datetime import datetime
+from exceptions import *
 
 class BankAccount:
     def __init__(self):
@@ -12,15 +13,15 @@ class BankAccount:
 
     def deposit(self, amount):
         if amount <= 0:
-            raise ValueError("مبلغ واریزی نمیتواند صفر یا کوچیک تر از صفر باشد.")
+            raise InvalidAmountException("مبلغ واریزی نمیتواند صفر یا کوچیک تر از صفر باشد.")
         self._balance += amount
         return self._balance
 
     def withdraw(self, amount):
         if amount <= 0:
-            raise ValueError("مبلغ برداشت نمیتواند صفر یا کوچیک تر از صفر باشد.")
+            raise InvalidAmountException("مبلغ برداشت نمیتواند صفر یا کوچیک تر از صفر باشد.")
         if amount > self._balance:
-            raise ValueError("مبلغ برداشت بیشتر از موجدی حساب است.")
+            raise InvalidBalanceException("مبلغ برداشت بیشتر از موجدی حساب است.")
         self._balance -= amount
         return self._balance
 
@@ -70,13 +71,13 @@ class CreditCard(MetroCard):
 
     def use_card(self , travel_cost):
         if travel_cost > self.credit:
-            raise ValueError("موجودی شما کمتر از هزینه سفر است")
+            raise InvalidBalanceException("موجودی شما کمتر از هزینه سفر است")
         self.credit -= travel_cost
         return self.credit
 
     def deposit_credit(self, amount):
         if amount <= 0:
-            raise ValueError("مبلغ واریزی نمیتواند صفر یا کوچیک تر از صفر باشد.")
+            raise InvalidAmountException("مبلغ واریزی نمیتواند صفر یا کوچیک تر از صفر باشد.")
         self.credit += amount
         return self.credit
 
@@ -88,17 +89,38 @@ class CreditTimeCard(MetroCard):
 
     def use_card(self ,travel_cost):
         if datetime.now > self.expire_time:
-            raise ValueError("کارت شما منقظی شده است و قابل استفاده نیست.")
+            raise InvalidCardTimeException("کارت شما منقظی شده است و قابل استفاده نیست.")
         if travel_cost > self.credit:
-            raise ValueError("موجودی شما کمتر از هزینه سفر است")
+            raise InvalidBalanceException("موجودی شما کمتر از هزینه سفر است")
         self.credit -= travel_cost
         return self.credit
 
     def deposit_credit(self, amount):
         if amount <= 0:
-            raise ValueError("مبلغ واریزی نمیتواند صفر یا کوچیک تر از صفر باشد.")
+            raise InvalidAmountException("مبلغ واریزی نمیتواند صفر یا کوچیک تر از صفر باشد.")
         self.credit += amount
         return self.credit
 
 class Travel:
-    pass
+    def __init__(self,start_time : datetime,end_time :datetime, origin, destination , price):
+        self.start_time = start_time
+        self.end_time = end_time
+        self.is_active = True
+        self.origin = origin
+        self.destination = destination
+        self.price = price
+
+    def check_status(self):
+        if datetime.now() >= self.end_time:
+            self.is_active = False
+        return self.is_active
+
+    def check_travel_time(self):
+        if not self.is_active:
+            raise InvalidTravelActivateException("این سفر به پایان رسیده و غیرفعال است.")
+
+    def __str__(self):
+        self.check_status()
+        is_active = "فعال" if self.is_active else "غیرفعال"
+        return f"{self.origin} -> {self.destination} -> {self.price} | {self.start_time} -> {self.end_time} | {is_active}"
+
