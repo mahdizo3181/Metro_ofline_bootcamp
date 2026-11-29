@@ -5,6 +5,7 @@ import logging
 logging.basicConfig(filename="metro.log", level=logging.INFO ,format='%(asctime)s %(levelname)s: %(message)s')
 
 logger = logging.getLogger()
+USERS_FILE =  "users.pk"
 
 def clear_screen():
     os.system('cls' if os.name == 'nt' else 'clear')

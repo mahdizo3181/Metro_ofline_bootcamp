@@ -29,7 +29,7 @@ class User:
     def __init__(self , full_name):
         self.full_name = full_name
         self.id = str(uuid.uuid1())[:10]
-        self.banc_account = BankAccount()
+        self.bank_account = BankAccount()
 
     def verify_id(self, requested_id : str):
         return self.id == requested_id

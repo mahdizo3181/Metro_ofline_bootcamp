@@ -1,8 +1,7 @@
 from models import Admin
-from utils import save_data,logger,load_data
+from utils import save_data,logger,load_data,USERS_FILE
 import sys
 
-file_name = "users.pk "
 
 def create_superuser():
     full_name = input(">> Enter Fullname :")
@@ -12,10 +11,10 @@ def create_superuser():
         print("نام کاربری و رمز عبور نمیتواند خالی باشد .")
         return False
 
-    users_list = load_data(file_name)
+    users_list = load_data(USERS_FILE)
     admin = Admin(full_name, password)
     users_list.append(admin)
-    save_data(file_name,users_list)
+    save_data(USERS_FILE,users_list)
     print("ثبت نام شما موفقیت آمیز بود.")
     print(f" شناسه ی یکتای شما برابر است با : {admin.id}")
     print(f"برای ورود به پنل مدیریت از شناسه یکتای خود استفاده کنید.")
