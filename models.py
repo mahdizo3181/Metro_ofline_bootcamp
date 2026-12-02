@@ -50,8 +50,9 @@ class MetroCard(ABC):
         self.is_active = True
 
     @abstractmethod
-    def user_card(self):
+    def use_card(self):
         pass
+
 
 class SingleTravelCard(MetroCard):
     def __init__(self,owner_id,price):
@@ -61,8 +62,10 @@ class SingleTravelCard(MetroCard):
         self.is_active = False
         return self.is_active
 
+
     def __str__(self):
         return f"بلیط تک سفره شما با آیدی : {self.id}"
+
 
 class CreditCard(MetroCard):
     def __init__(self,owner_id ,price,credit):

@@ -6,6 +6,7 @@ logging.basicConfig(filename="metro.log", level=logging.INFO ,format='%(asctime)
 
 logger = logging.getLogger()
 USERS_FILE =  "users.pk"
+CARDS_FILE = "cards.pk"
 
 def clear_screen():
     os.system('cls' if os.name == 'nt' else 'clear')
