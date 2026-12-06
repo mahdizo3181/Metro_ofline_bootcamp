@@ -1,150 +1,226 @@
 import time
 
 from utils import clear_screen
-from models import User,SingleTravelCard,CreditCard,CreditTimeCard
-from utils import load_data, save_data, USERS_FILE,CARDS_FILE
+from models import User, SingleTravelCard, CreditCard, CreditTimeCard, Admin, Travel
+from utils import load_data, save_data, USERS_FILE, CARDS_FILE, TRAVEL_FILE
 from datetime import datetime, timedelta
+
 
 def get_user_by_id(user_id):
     users_list = load_data(USERS_FILE)
     for user in users_list:
-        if user.verify_id(user_id):
+        if user.verify_id(user_id, ):
            return user, users_list, None
-    return None, None, "❌ کاربری با این شناسه یافت نشد."
+    return None, None, "❌ No user found with this ID."
 
-def get_user_card_by_id(card_id,user_cards):
-    card_list = load_data(CARDS_FILE)
+
+def get_user_card_by_id(card_id, user_cards):
     for card in user_cards:
         if card.id == card_id:
-            return card,None
-    return None , "کارتی با این شناسه یافت نشد."
+            return card, None
+    return None, "❌ No card found with this ID."
+
 
 def register_user():
     clear_screen()
     print()
     print("=" * 34)
-    print("        📝 ثبت‌نام کاربر")
+    print("        📝 User Registration")
     print("=" * 34)
     print()
-    full_name = input("👤 نام کامل خود را وارد کنید: ")
+    full_name = input("👤 Enter your full name: ")
     users_list = load_data(USERS_FILE)
     user = User(full_name)
     users_list.append(user)
     save_data(USERS_FILE, users_list)
 
     print()
-    print("✅ ثبت‌نام شما با موفقیت انجام شد.")
-    print(f"🪪 شناسهٔ یکتای شما: {user.id}")
+    print("✅ Registration completed successfully.")
+    print(f"🪪 Your unique ID: {user.id}")
     print()
-    input("↩️  برای بازگشت به منو Enter را بزنید.")
+    input("↩️  Press Enter to return to the menu.")
 
 
 def management_bank_account():
     clear_screen()
     print()
     print("=" * 34)
-    print("        🏦 مدیریت حساب بانکی")
+    print("        🏦 Bank Account")
     print("=" * 34)
     print()
-    user_id = input("🪪 شناسهٔ یکتای خود را وارد کنید: ")
+    user_id = input("🪪 Enter your unique ID: ")
     user, user_list, error = get_user_by_id(user_id)
     if error:
         print(error)
-        input("↩️  برای بازگشت به منو Enter را بزنید.")
+        input("↩️  Press Enter to return to the menu.")
         return
 
     print()
-    print("📋 یکی از گزینه‌های زیر را انتخاب کنید:")
+    print("📋 Choose one of the options below:")
     print()
-    print("  1) 💰 موجودی حساب")
-    print("  2) 📥 واریز به حساب")
-    print("  3) 📤 برداشت از حساب")
+    print("  1) 💰 Account balance")
+    print("  2) 📥 Deposit")
+    print("  3) 📤 Withdraw")
     print()
-    choice = input("🔢 انتخاب شما: ")
+    choice = input("🔢 Your choice: ")
     bank_account = user.bank_account
     if choice == "1":
         balance = bank_account.balance
-        print(f"💰 موجودی حساب شما: {balance}")
+        print(f"💰 Your account balance: {balance}")
     elif choice == "2":
-        amount = float(input("💵 مبلغ را وارد کنید: "))
+        amount = float(input("💵 Enter the amount: "))
         bank_account.deposit(amount)
-        print("✅ واریز به حساب با موفقیت انجام شد.")
+        print("✅ Deposit completed successfully.")
     elif choice == "3":
-        amount = float(input("💵 مبلغ را وارد کنید: "))
+        amount = float(input("💵 Enter the amount: "))
         bank_account.withdraw(amount)
-        print("✅ برداشت از حساب با موفقیت انجام شد.")
+        print("✅ Withdrawal completed successfully.")
     else:
-        print("⚠️  ورودی نامعتبر است.")
+        print("⚠️  Invalid input.")
 
     save_data(USERS_FILE, user_list)
-    input("↩️  برای بازگشت به منو Enter را بزنید.")
+    input("↩️  Press Enter to return to the menu.")
 
 
 def buy_metro_card(user):
     clear_screen()
     print()
     print("=" * 34)
-    print("خرید کارت مترو")
+    print("        💳 Buy Metro Card")
     print("=" * 34)
     print()
-    print("1)کارت تک سفره ۵۰۰۰ هزار تومان")
-    print("2)کارت اعتباری ۲۰۰۰۰ هزار تومان")
-    print("2)کارت اعتباری زماانی ۵۰۰۰۰ هزار تومان")
-    choice = input("نوع کارت خود را انتخاب کنید :")
+    print("  1) 🎫 Single-trip card — 5,000 Toman")
+    print("  2) 💳 Credit card — 20,000 Toman")
+    print("  3) ⏳ Timed credit card — 50,000 Toman")
+    print()
+    choice = input("🔢 Select a card type: ")
     metro_cards = load_data(CARDS_FILE)
     if choice == "1":
         price = 5000
         user.bank_account.withdraw(price)
-        single_metro_card = SingleTravelCard(user.id,price)
+        single_metro_card = SingleTravelCard(user.id, price)
         metro_cards.append(single_metro_card)
     elif choice == "2":
         price = 20000
         user.bank_account.withdraw(price)
-        credit_metro_card = CreditCard(user.id,price,price)
+        credit_metro_card = CreditCard(user.id, price, price)
         metro_cards.append(credit_metro_card)
     elif choice == "3":
         price = 50000
         user.bank_account.withdraw(price)
         expire_time = datetime.now() + timedelta(days=30)
-        credit_metro_card = CreditTimeCard(user.id,price,price,expire_time)
+        credit_metro_card = CreditTimeCard(user.id, price, price, expire_time)
         metro_cards.append(credit_metro_card)
     else:
-        print("⚠️  ورودی نامعتبر است.")
-    save_data(CARDS_FILE,metro_cards)
+        print("⚠️  Invalid input.")
+    save_data(CARDS_FILE, metro_cards)
+
 
 def register_metro_travel():
     clear_screen()
     print()
     print("=" * 34)
-    print("🎫 ثبت مسافرت مترو")
+    print("      🎫 Register Metro Trip")
     print("=" * 34)
     print()
-    user_id = input("🪪 شناسهٔ یکتای خود را وارد کنید: ")
+    user_id = input("🪪 Enter your unique ID: ")
     user, user_list, error = get_user_by_id(user_id)
     if error:
         print(error)
-        input("↩️  برای بازگشت به منو Enter را بزنید.")
+        input("↩️  Press Enter to return to the menu.")
         return
     cards = load_data(CARDS_FILE)
     user_cards = [card for card in cards if card.owner_id == user.id]
     if not user_cards:
-        print("شما هیچ کارت متروی فعالی ندارید لطفا کارت خریداری کنید.")
+        print("⚠️  You have no active metro card. Please buy one.")
         time.sleep(2)
         buy_metro_card(user)
         cards = load_data(CARDS_FILE)
         user_cards = [card for card in cards if card.owner_id == user.id]
-    print("کارت های شما")
-    available_card = [f"id:{card.id} - is_active:{card.is_active}"for card in user_cards]
+    print("🃏 Your cards:")
+    available_card = [f"ID: {card.id} — Active: {card.is_active}" for card in user_cards]
     print(available_card)
-    selected_card = input("ایدی کارت خود را وارید کنید :")
+    selected_card = input("🪪 Enter your card ID: ")
     card = get_user_card_by_id(selected_card, user_cards)
-    print("لیست سفر های موجود")
+
+    print("🚇 Available trips:")
     pass
 
 
 def admin_panel():
-    print("🚧 به‌زودی اضافه می‌شود.")
-    pass
+    clear_screen()
+    print()
+    print("=" * 34)
+    print("        ⚙️  Admin Login")
+    print("=" * 34)
+    print()
+
+    admin_id = input("🪪 Enter admin ID: ")
+    password = input("🔑 Enter password: ")
+
+    users_list = load_data(USERS_FILE)
+    admin_user = None
+    for user in users_list:
+        if isinstance(user, Admin) and user.verify_id(admin_id, password):
+            admin_user = user
+
+    if not admin_user:
+        print("⚠️  Invalid ID or password.")
+        input("↩️  Press Enter to return to the menu.")
+        return
+
+    while True:
+        clear_screen()
+        print()
+        print("=" * 34)
+        print("        ⚙️  Admin Panel")
+        print("=" * 34)
+        print()
+        travel = load_data(TRAVEL_FILE)
+        print("============ Trip List ============")
+        for t in travel:
+            print(t)
+
+        print()
+        print()
+
+        print("  1) ➕ Register a new metro trip")
+        print("  2) 📊 View sold cards stats")
+        print("  3) ✏️  Edit a metro trip")
+        print("  4) 🚪 Exit")
+        print()
+
+        choice = input("🔢 Enter your choice: ")
+        if choice == "1":
+            origin = input("🛤️  Enter trip origin: ")
+            destination = input("🛤️  Enter trip destination: ")
+            start_time = input("🕒 Enter start time (YYYY-MM-DD HH:MM): ")
+            end_time = input("🕒 Enter end time (YYYY-MM-DD HH:MM): ")
+            price = float(input("💰 Enter trip price: "))
+            date_format = '%Y-%m-%d %H:%M'
+            start_time = datetime.strptime(start_time, date_format)
+            end_time = datetime.strptime(end_time, date_format)
+
+            if start_time < datetime.now():
+                print("⚠️  Start time cannot be in the past.")
+                input("↩️  Press Enter to return to the menu.")
+                continue
+            if end_time <= start_time:
+                print("⚠️  End time must be after start time.")
+                input("↩️  Press Enter to return to the menu.")
+                continue
+            new_travel = Travel(start_time, end_time, origin, destination, price)
+            travel.append(new_travel)
+            save_data(TRAVEL_FILE, travel)
+            print("✅ Metro trip registered successfully.")
+            input("↩️  Press Enter to return to the menu.")
+
+        if choice == "2":
+            pass
+        if choice == "3":
+            pass
+        if choice == "4":
+            break
 
 
 def main():
@@ -152,16 +228,16 @@ def main():
         clear_screen()
         print()
         print("=" * 34)
-        print("    🚇 سامانه مترو — منوی اصلی")
+        print("    🚇 Metro System — Main Menu")
         print("=" * 34)
         print()
-        print("  1) 👤 ثبت‌نام کاربر")
-        print("  2) 🏦 مدیریت حساب بانکی")
-        print("  3) 🎫 ثبت مسافرت مترو")
-        print("  4) ⚙️  مدیریت")
-        print("  5) 🚪 خروج")
+        print("  1) 👤 Register user")
+        print("  2) 🏦 Bank account")
+        print("  3) 🎫 Register metro trip")
+        print("  4) ⚙️  Admin")
+        print("  5) 🚪 Exit")
         print()
-        choice = input("🔢 گزینهٔ موردنظر را وارد کنید: ")
+        choice = input("🔢 Enter your choice: ")
         if choice == "1":
             register_user()
         elif choice == "2":
@@ -171,7 +247,7 @@ def main():
         elif choice == "4":
             admin_panel()
         elif choice == "5":
-            print("👋 خداحافظ!")
+            print("👋 Goodbye!")
             exit()
 
 
@@ -179,3 +255,5 @@ if __name__ == "__main__":
     main()
 
 #56344bbe-e
+# 2027-01-01 20:20
+# 2028-01-01 20:20

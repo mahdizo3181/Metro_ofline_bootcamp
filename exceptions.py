@@ -3,24 +3,24 @@ class BaseMetroException(Exception):
 
 
 class InvalidAmountException(BaseMetroException):
-    def __init__(self, message = "مبلغ وارد شده معتبر نیست"):
+    def __init__(self, message="Invalid amount entered."):
         self.message = message
         super().__init__(self.message)
 
 
 class InvalidBalanceException(BaseMetroException):
-    def __init__(self, message = "موجودی حساب کافی نمیباشد."):
+    def __init__(self, message="Insufficient account balance."):
         self.message = message
         super().__init__(self.message)
 
 
 class InvalidCardTimeException(BaseMetroException):
-    def __init__(self, message = "زمان کارت منقضی شده است"):
+    def __init__(self, message="Card has expired."):
         self.message = message
         super().__init__(self.message)
 
 
 class InvalidTravelActivateException(BaseMetroException):
-    def __init__(self, message = "سفر شما فعال نمیباشد"):
+    def __init__(self, message="Your trip is not active."):
         self.message = message
         super().__init__(self.message)

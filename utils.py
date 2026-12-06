@@ -7,6 +7,7 @@ logging.basicConfig(filename="metro.log", level=logging.INFO ,format='%(asctime)
 logger = logging.getLogger()
 USERS_FILE =  "users.pk"
 CARDS_FILE = "cards.pk"
+TRAVEL_FILE = "travel.pk"
 
 def clear_screen():
     os.system('cls' if os.name == 'nt' else 'clear')
@@ -19,7 +20,7 @@ def load_data(filename):
             data = pickle.load(file)
         return data
     except Exception as e:
-        logger.error(f"در لود کردن فایل مشکلی پیش آمد {e}")
+        logger.error(f"Failed to load file: {e}")
         raise
 
 
@@ -27,7 +28,7 @@ def save_data(filename:str, data:list):
     try:
         with open(filename, 'wb') as file:
             pickle.dump(data, file)
-            logger.info(f"داده ها با موفقیت در فایل ذخیره شدند.{filename}")
+            logger.info(f"Data saved successfully to {filename}.")
     except Exception as e:
-        logger.error(f"خطا در ذخیره سازی فایل {e}")
+        logger.error(f"Failed to save file: {e}")
         raise
