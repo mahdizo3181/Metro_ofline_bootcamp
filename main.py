@@ -137,12 +137,16 @@ def register_metro_travel():
         buy_metro_card(user)
         cards = load_data(CARDS_FILE)
         user_cards = [card for card in cards if card.owner_id == user.id]
+    print()
     print("🃏 Your cards:")
-    available_card = [f"ID: {card.id} — Active: {card.is_active}" for card in user_cards]
-    print(available_card)
+    print()
+    for card in user_cards:
+        print(f"  {card}")
+    print()
     selected_card = input("🪪 Enter your card ID: ")
     card = get_user_card_by_id(selected_card, user_cards)
 
+    print()
     print("🚇 Available trips:")
     pass
 
@@ -165,7 +169,9 @@ def admin_panel():
             admin_user = user
 
     if not admin_user:
+        print()
         print("⚠️  Invalid ID or password.")
+        print()
         input("↩️  Press Enter to return to the menu.")
         return
 
@@ -176,50 +182,71 @@ def admin_panel():
         print("        ⚙️  Admin Panel")
         print("=" * 34)
         print()
+
         travel = load_data(TRAVEL_FILE)
-        print("============ Trip List ============")
-        for t in travel:
-            print(t)
-
+        print("-" * 34)
+        print("🚇 Scheduled Trips")
+        print("-" * 34)
+        if not travel:
+            print("  (No trips registered yet)")
+        else:
+            for t in travel:
+                print(f"  {t}")
+        print("-" * 34)
         print()
-        print()
 
-        print("  1) ➕ Register a new metro trip")
+        print("  1) ➕ Register a new trip")
         print("  2) 📊 View sold cards stats")
-        print("  3) ✏️  Edit a metro trip")
-        print("  4) 🚪 Exit")
+        print("  3) ✏️  Edit a trip")
+        print("  4) 🚪 Exit admin panel")
         print()
 
         choice = input("🔢 Enter your choice: ")
         if choice == "1":
-            origin = input("🛤️  Enter trip origin: ")
-            destination = input("🛤️  Enter trip destination: ")
-            start_time = input("🕒 Enter start time (YYYY-MM-DD HH:MM): ")
-            end_time = input("🕒 Enter end time (YYYY-MM-DD HH:MM): ")
-            price = float(input("💰 Enter trip price: "))
+            print()
+            print("➕ New Trip Details")
+            print()
+            origin = input("🛤️  Origin station: ")
+            destination = input("🛤️  Destination station: ")
+            start_time = input("🕒 Start time (YYYY-MM-DD HH:MM): ")
+            end_time = input("🕒 End time   (YYYY-MM-DD HH:MM): ")
+            price = float(input("💰 Trip price (Toman): "))
             date_format = '%Y-%m-%d %H:%M'
             start_time = datetime.strptime(start_time, date_format)
             end_time = datetime.strptime(end_time, date_format)
 
             if start_time < datetime.now():
+                print()
                 print("⚠️  Start time cannot be in the past.")
-                input("↩️  Press Enter to return to the menu.")
+                print()
+                input("↩️  Press Enter to continue.")
                 continue
             if end_time <= start_time:
+                print()
                 print("⚠️  End time must be after start time.")
-                input("↩️  Press Enter to return to the menu.")
+                print()
+                input("↩️  Press Enter to continue.")
                 continue
             new_travel = Travel(start_time, end_time, origin, destination, price)
             travel.append(new_travel)
             save_data(TRAVEL_FILE, travel)
-            print("✅ Metro trip registered successfully.")
-            input("↩️  Press Enter to return to the menu.")
+            print()
+            print("✅ Trip registered successfully.")
+            print(f"   {new_travel}")
+            print()
+            input("↩️  Press Enter to continue.")
 
-        if choice == "2":
-            pass
-        if choice == "3":
-            pass
-        if choice == "4":
+        elif choice == "2":
+            print()
+            print("🚧 Sold cards stats — coming soon.")
+            print()
+            input("↩️  Press Enter to continue.")
+        elif choice == "3":
+            print()
+            print("🚧 Edit trip — coming soon.")
+            print()
+            input("↩️  Press Enter to continue.")
+        elif choice == "4":
             break
 
 

@@ -34,6 +34,12 @@ class User:
     def verify_id(self, requested_id : str):
         return self.id == requested_id
 
+    def __str__(self):
+        return (
+            f"👤 User | ID: {self.id} | Name: {self.full_name} | "
+            f"Balance: {self.bank_account.balance:,}"
+        )
+
 class Admin(User):
     def __init__(self, full_name ,password):
         super().__init__(full_name)
@@ -41,6 +47,9 @@ class Admin(User):
 
     def verify_id(self,requested_id:str,password:str):
         return requested_id == self.id and password == self.password
+
+    def __str__(self):
+        return f"⚙️  Admin | ID: {self.id} | Name: {self.full_name}"
 
 class MetroCard(ABC):
     def __init__(self ,owner_id ,price=5000):
@@ -53,6 +62,9 @@ class MetroCard(ABC):
     def use_card(self):
         pass
 
+    def _status_label(self):
+        return "Active" if self.is_active else "Inactive"
+
 
 class SingleTravelCard(MetroCard):
     def __init__(self,owner_id,price):
@@ -62,9 +74,11 @@ class SingleTravelCard(MetroCard):
         self.is_active = False
         return self.is_active
 
-
     def __str__(self):
-        return f"Your single-trip ticket ID: {self.id}"
+        return (
+            f"🎫 Single-trip | ID: {self.id} | "
+            f"Price: {self.price:,} | Status: {self._status_label()}"
+        )
 
 
 class CreditCard(MetroCard):
@@ -83,6 +97,13 @@ class CreditCard(MetroCard):
             raise InvalidAmountException("Deposit amount cannot be zero or negative.")
         self.credit += amount
         return self.credit
+
+    def __str__(self):
+        return (
+            f"💳 Credit card | ID: {self.id} | "
+            f"Credit: {self.credit:,} | Status: {self._status_label()}"
+        )
+
 
 class CreditTimeCard(MetroCard):
     def __init__(self,owner_id ,price,credit,expire_time):
@@ -103,6 +124,15 @@ class CreditTimeCard(MetroCard):
             raise InvalidAmountException("Deposit amount cannot be zero or negative.")
         self.credit += amount
         return self.credit
+
+    def __str__(self):
+        expire = self.expire_time.strftime("%Y-%m-%d %H:%M")
+        return (
+            f"⏳ Timed credit | ID: {self.id} | "
+            f"Credit: {self.credit:,} | Expires: {expire} | "
+            f"Status: {self._status_label()}"
+        )
+
 
 class Travel:
     def __init__(self,start_time : datetime,end_time :datetime, origin, destination , price):
@@ -125,6 +155,11 @@ class Travel:
 
     def __str__(self):
         self.check_status()
-        is_active = "Active" if self.is_active else "Inactive"
-        return f"id:{self.id},{self.origin} -> {self.destination} -> {self.price} | {self.start_time} -> {self.end_time} | {is_active}"
+        status = "✅ Active" if self.is_active else "❌ Inactive"
+        start = self.start_time.strftime("%Y-%m-%d %H:%M")
+        end = self.end_time.strftime("%Y-%m-%d %H:%M")
+        return (
+            f"🚇 [{self.id}] {self.origin} → {self.destination} | "
+            f"{self.price:,} Toman | {start} → {end} | {status}"
+        )
 
