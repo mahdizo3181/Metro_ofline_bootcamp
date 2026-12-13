@@ -19,6 +19,10 @@ class InvalidCardTimeException(BaseMetroException):
         self.message = message
         super().__init__(self.message)
 
+class InvalidCardActivateException(BaseMetroException):
+    def __init__(self, message="Your card is not active."):
+        self.message = message
+        super().__init__(self.message)
 
 class InvalidTravelActivateException(BaseMetroException):
     def __init__(self, message="Your trip is not active."):

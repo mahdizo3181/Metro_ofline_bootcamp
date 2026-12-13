@@ -45,12 +45,13 @@ class Admin(User):
         super().__init__(full_name)
         self.password = password
 
-    def verify_id(self,requested_id:str,password:str):
+    def verify_admin_id(self,requested_id:str,password:str):
         return requested_id == self.id and password == self.password
 
     def __str__(self):
         return f"⚙️  Admin | ID: {self.id} | Name: {self.full_name}"
 
+# e92aa154-f
 class MetroCard(ABC):
     def __init__(self ,owner_id ,price=5000):
         self.id = str(uuid.uuid1())[:5]
@@ -59,7 +60,7 @@ class MetroCard(ABC):
         self.is_active = True
 
     @abstractmethod
-    def use_card(self):
+    def use_card(self,travel_cost):
         pass
 
     def _status_label(self):
@@ -70,7 +71,9 @@ class SingleTravelCard(MetroCard):
     def __init__(self,owner_id,price):
         super().__init__(owner_id,price)
 
-    def use_card(self):
+    def use_card(self,travel_cost=0):
+        if not self.is_active:
+            raise InvalidCardActivateException()
         self.is_active = False
         return self.is_active
 
@@ -159,7 +162,9 @@ class Travel:
         start = self.start_time.strftime("%Y-%m-%d %H:%M")
         end = self.end_time.strftime("%Y-%m-%d %H:%M")
         return (
-            f"🚇 [{self.id}] {self.origin} → {self.destination} | "
+            f"🚇 [id : {self.id}] {self.origin} → {self.destination} | "
             f"{self.price:,} Toman | {start} → {end} | {status}"
         )
 
+    def verify_travel_id(self,request_id):
+        return request_id == self.id
