@@ -4,7 +4,6 @@ from utils import clear_screen
 from models import User, SingleTravelCard, CreditCard, CreditTimeCard, Admin, Travel
 from utils import load_data, save_data, USERS_FILE, CARDS_FILE, TRAVEL_FILE
 from datetime import datetime, timedelta
-from exceptions import *
 
 def get_user_by_id(user_id):
     users_list = load_data(USERS_FILE)
@@ -38,7 +37,6 @@ def check_time(start_time, end_time):
     return start_time, end_time, None
 
 def get_user_card(user):
-
     cards = load_data(CARDS_FILE)
     user_cards = [card for card in cards if card.owner_id == user.id]
     if not user_cards:
@@ -59,7 +57,6 @@ def get_user_card(user):
         return None,None,error
     return card,cards ,None
 
-
 def register_user():
     clear_screen()
     print()
@@ -78,7 +75,6 @@ def register_user():
     print(f"🪪 Your unique ID: {user.id}")
     print()
     input("↩️  Press Enter to return to the menu.")
-
 
 def management_bank_account():
     clear_screen()
@@ -103,23 +99,27 @@ def management_bank_account():
     print()
     choice = input("🔢 Your choice: ")
     bank_account = user.bank_account
-    if choice == "1":
-        balance = bank_account.balance
-        print(f"💰 Your account balance: {balance}")
-    elif choice == "2":
-        amount = float(input("💵 Enter the amount: "))
-        bank_account.deposit(amount)
-        print("✅ Deposit completed successfully.")
-    elif choice == "3":
-        amount = float(input("💵 Enter the amount: "))
-        bank_account.withdraw(amount)
-        print("✅ Withdrawal completed successfully.")
-    else:
-        print("⚠️  Invalid input.")
+    try:
+        if choice == "1":
+            balance = bank_account.balance
+            print(f"💰 Your account balance: {balance}")
+        elif choice == "2":
+            amount = float(input("💵 Enter the amount: "))
+            bank_account.deposit(amount)
+            print("✅ Deposit completed successfully.")
+        elif choice == "3":
+            amount = float(input("💵 Enter the amount: "))
+            bank_account.withdraw(amount)
+            print("✅ Withdrawal completed successfully.")
+        else:
+            print("⚠️  Invalid input.")
+    except Exception as e:
+        print(e)
+        input("↩️  Press Enter to return to the menu.")
+        return
 
     save_data(USERS_FILE, user_list)
     input("↩️  Press Enter to return to the menu.")
-
 
 def buy_metro_card(user):
     clear_screen()
@@ -160,7 +160,6 @@ def buy_metro_card(user):
     save_data(CARDS_FILE, metro_cards)
     print("✅ Metro card purchased successfully.")
     input("↩️  Press Enter to return to the menu.")
-
 
 def register_metro_travel():
     clear_screen()
@@ -414,3 +413,4 @@ if __name__ == "__main__":
 #   🚇 [6b88c4] Tehran → Hamedan | 100,000.0 Toman | 2027-01-01 20:20 → 2028-01-01 20:20 | ✅ Active
 # ✅ Registration completed successfully.
 # 🪪 Your unique ID: 2dbb171c-f
+# 4fa53fe2-f

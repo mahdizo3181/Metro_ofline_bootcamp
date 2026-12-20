@@ -90,6 +90,8 @@ class CreditCard(MetroCard):
         self.credit = credit
 
     def use_card(self , travel_cost):
+        if travel_cost <= 0:
+            raise InvalidAmountException("Travel cost amount cannot be zero or negative.")
         if travel_cost > self.credit:
             raise InvalidBalanceException("Your balance is less than the trip cost.")
         self.credit -= travel_cost
@@ -115,10 +117,12 @@ class CreditTimeCard(MetroCard):
         self.credit = credit
 
     def use_card(self ,travel_cost):
-        if datetime.now > self.expire_time:
+        if datetime.now() > self.expire_time:
             raise InvalidCardTimeException("Your card has expired and cannot be used.")
         if travel_cost > self.credit:
             raise InvalidBalanceException("Your balance is less than the trip cost.")
+        if travel_cost <= 0:
+            raise InvalidAmountException("Travel cost amount cannot be zero or negative.")
         self.credit -= travel_cost
         return self.credit
 
