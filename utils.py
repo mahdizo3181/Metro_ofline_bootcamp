@@ -32,3 +32,6 @@ def save_data(filename:str, data:list):
     except Exception as e:
         logger.error(f"Failed to save file: {e}")
         raise
+
+
+
